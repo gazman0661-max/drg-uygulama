@@ -30,6 +30,15 @@ jobs:
 
       - run: flutter --version
       - run: flutter pub get
+
+      # AGP 9.x uyumu: flutter_inappwebview_android proguard-android.txt kullanıyor
+      - name: Patch flutter_inappwebview proguard
+        run: |
+          files=$(find "$HOME/.pub-cache" -path "*flutter_inappwebview_android-*/android/build.gradle")
+          for f in $files; do
+            sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/g" "$f"
+            echo "Patched $f"
+          done
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       # Debug APK: Android'in otomatik debug anahtarıyla imzalanır
